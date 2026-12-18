@@ -20,7 +20,13 @@ c=mix(c,vec3(1.,.98,.95),cloud*smoothstep(.46,.76,f)*smoothstep(.01,.22,r.y));fl
 }`}))
 scene.add(sky)
 const U=sky.material.uniforms,loader=new T.TextureLoader(),textures={}
-function tex(id){if(textures[id])return textures[id];const t=loader.load('maps/'+id+'.jpg');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(!id.endsWith('_n'))t.colorSpace=T.SRGBColorSpace;return textures[id]=t}
+function tex(id){if(textures[id])return textures[id];const t=loader.load('maps/'+id+'.jpg');if(!t.image){
+ const c=document.createElement('canvas');c.width=c.height=4
+ const k=c.getContext('2d')
+ k.fillStyle=id.endsWith('_n')?'#8080ff':({grass_ground:'#6c603d',asphalt_02:'#5a5954',clay_roof_tiles_02:'#98552d',concrete_floor_01:'#7a7160',white_plaster_02:'#999388',roof_tiles:'#ad8b71',brick_wall_001:'#684c42',dirt:'#65543d'}[id]||'#888888')
+ k.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true
+ }
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(!id.endsWith('_n'))t.colorSpace=T.SRGBColorSpace;return textures[id]=t}
 function surface(id,scale=.4,opts={}){return new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.86,...(id?{map:tex(id),normalMap:tex(id+'_n'),normalScale:new T.Vector2(scale,scale)}:{}),...opts})}
 const plain=surface(),stone=surface('concrete_floor_01'),brick=surface('brick_wall_001'),slate=surface('roof_tiles',.91),rust=surface('clay_roof_tiles_02',.92),white=surface('white_plaster_02'),tar=surface('asphalt_02'),glass=surface(null,0,{roughness:.18,metalness:.16}),warm=surface(null,0,{emissive:0xffb359,emissiveIntensity:.05}),earth=surface('dirt')
 function finish(m,code){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+code)};m.customProgramCacheKey=()=>code}
