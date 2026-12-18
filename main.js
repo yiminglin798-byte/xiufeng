@@ -387,7 +387,7 @@ function workshop(x,z,L,D,a,h,c){
  B(0,h+D*.125,0,L+1.05,.22,.38,0x8a9aa3)
 }
 pad(-184,-327,92,131,stone,0xbbb9ac)
-workshop(-179,-343,74,22,1.758,10.8,0x556f91)
+workshop(-179,-343,74,22,1.758,13,0x556f91)
 workshop(-190,-289,33,13,1.755,7,0x798691)
 workshop(-211,-377,34,20,1.78,7.4,0x4a6483)
 workshop(-223,-326,24,12,1.72,6,0x818d85)
@@ -397,6 +397,52 @@ workshop(-231,-273.8,42,18,.34,7.5,0x74838b)
 wall(-239,-293,-234,-368,1.78);wall(-231,-399,-165,-390,1.65)
 wall(-161,-389,-155,-387,1.64)
 for(let x of [-155,-146]){let z=-383;world(x,H(x,z)+1.35,z,.86,2.7,.86,0xb4b3ad)}
+
+// Dimensions tied to the historical local assessment, table 5-5.
+// Silo positions, diameter, ladders and conveyors are estimates.
+const siloBody=new T.CylinderGeometry(1,1,1,36),coneTop=new T.CylinderGeometry(.26,1,1,32)
+const concrete=new T.MeshStandardMaterial({roughness:.91,map:tex('concrete_floor_01'),normalMap:tex('concrete_floor_01_n'),normalScale:new T.Vector2(.22,.22)})
+finish(concrete,'diffuseColor.rgb=vec3(dot(diffuseColor.rgb,vec3(.2,.65,.15))*.64+.31)*vec3(1.,.99,.95);')
+function barrel(x,z,r,h,steel=false,stack=false){
+ let y=H(x,z),col=steel?0x99a2a6:0xb9b8ad,cap=steel?1.58:.42,mat=steel?metal:concrete
+ const drum=(u,k,w,c,m=trim)=>inst(siloBody,m,x,y+u,z,w,k,w,0,c)
+ blocks.push([x,z,r,r,0]);shade(x,z,r*1.9,r*1.9)
+ drum((h-cap)/2,h-cap,r,col,mat);drum(.51,1.09,r+.15,0x7d7972)
+ for(let j=2.6;j<h-cap;j+=steel?1.6:4.2)drum(j,.096,r+.033,steel?0x657077:0x97968e)
+ if(steel)inst(coneTop,metal,x,y+h-.79,z,r+.08,1.58,r+.08,0,0xc3c5c8)
+ else drum(h-.22,.44,r+.13,0x777c79)
+ drum(h+.23,.56,.66,0x707675)
+ if(stack)inst(siloBody,metal,x+.81,y+h+1.5,z-.38,.32,3,.32,0,0x6c7172)
+ if(!steel){
+ for(let i=0;i<18;i++){
+ let a=i*PI/9,b=a+PI/18
+ world(x+r*.93*cos(a),y+h+.54,z+r*.93*sin(a),.061,1.08,.061,0x6a6354)
+ world(x+r*.917*cos(b),y+h+1.06,z+r*.917*sin(b),r*.33,.073,.07,0xb28a4f,b+PI/2)
+ }
+ for(let k of [-.28,.28])world(x+k,y+h*.5,z+r+.11,.046,h,.051,0x5e6564)
+ for(let j=.5;j<h;j+=.51)world(x,y+j,z+r+.13,.61,.043,.045,0x656769)
+ }}
+function gallery(x,z,X,Z,h){
+ let dx=X-x,dz=Z-z,a=atan2(dz,dx),l=hypot(dx,dz),y=20+h
+ world((x+X)/2,y,(z+Z)/2,l,.69,1.53,0x737e86,a,metal)
+ for(let k of [-1,1]){
+ world((x+X)/2-k*.71*sin(a),y+.99,(z+Z)/2+k*.71*cos(a),l,.084,.085,0xc2a55a,a)
+ for(let t=0;t<l;t+=2.6)world(x+t*cos(a)-k*.71*sin(a),y+.65,z+t*sin(a)+k*.71*cos(a),.06,.69,.067,0x676e6b)
+ }}
+for(let k=0;k<2;k++){
+ for(let i=0;i<3;i++)barrel(-190+8.2*i,-394.5+8.5*k,3.93,25.8,false,i===1)
+ gallery(-191,-394.5+8.5*k,-167,-394.5+8.5*k,26.53)
+}
+for(let j=0;j<5;j++)barrel(-200.2-j*1.64,-354+j*8.1,3.67,25.8,false,j===1||j===3)
+for(let j=0;j<4;j++)barrel(-174.7-j*1.53,-310+j*7.9,3.49,25.8,false,j===0||j===3)
+for(let j=0;j<3;j++)for(let k=0;k<2;k++)barrel(-156+j*-1.42+6.2*k,-356+j*6.5,2.85,23.34,true,j===0)
+gallery(-200,-355,-207,-321,26.53);gallery(-175,-312,-180,-285,26.53)
+gallery(-203,-337,-175,-311,26.53);gallery(-201,-355,-182,-386,26.53)
+for(let [x,z]of [[-167,-389],[-191,-330]]){
+ world(x,32.9,z,4.4,25.8,5.15,0xaaaab0)
+ world(x,45.56,z,5.2,.46,5.96,0x545f69)
+ for(let j=0;j<7;j++)world(x,23+j*3.42,z+2.59,2,.88,.11,0x485b62)
+}
 
 const treeMat=new T.MeshLambertMaterial({side:T.DoubleSide,alphaTest:.43,map:canvasTex(128,128,c=>{
  for(let i=0;i<470;i++){let a=R()*PI*2,r=55*Math.sqrt(R()),v=floor(145+R()*110);c.fillStyle='rgb('+[v,v,v]+')';c.beginPath();c.ellipse(64+r*sin(a),64+r*cos(a),3+R()*6,1.5+R()*3,a,0,2*PI);c.fill()}
@@ -448,7 +494,7 @@ const POI=[
  ['堆上林家',0,0,'秀峰村 秀丰村 村庄',229],['进村岔路口',-473,-326,'左转 矮墙',91],['村口村委会',-439,-343,'退役军人服务站 村委 台阶 健身坪',66],
  ['秀丰加油站',-454,-264,'中国石油 中石油 秀峰加油站',115],['秀峰中学',151,-574,'燕子山 学校',195],['秀峰小学',-410,-513,'学校',162],['村西水塘',-279,107,'水库 鱼塘',378],
  ['巩背村',236,11,'村组',151],['巩背村堆上组',-165,-231,'村组',166],['巩背村林家组',-40,-228,'村组',174],['跃进组',50,73,'巩背村',139],
- ['秀丰超市',-498,-449,'商店',110],['红圆商店',-453,-429,'商铺',110],['谭丽商店',-494,-375,'商铺',110],['乡厨土菜',-500,-234,'餐饮',110],['秀峰水泥厂',-180,-338,'厂房 工厂 秀丰水泥厂',214],['陈家湾',-157,-579,'地名',198],['秀丰村村委会（地图标注）',-206,-1106,'竹市镇 村民委员会',214],['东向门',-57,-719,'地名',185],['天露塘',-646,134,'地名',221],['村口田边',-388,-325,'农田 松树 菜园 围墙',103],['原卫生所',-403.2,-344.6,'废弃卫生所 旧卫生所 诊所',64],['白色旧楼',-414,-345,'两层白楼 废弃白楼',65]]
+ ['秀丰超市',-498,-449,'商店',110],['红圆商店',-453,-429,'商铺',110],['谭丽商店',-494,-375,'商铺',110],['乡厨土菜',-500,-234,'餐饮',110],['秀峰水泥厂',-180,-338,'厂房 工厂 秀丰水泥厂',214],['陈家湾',-157,-579,'地名',198],['秀丰村村委会（地图标注）',-206,-1106,'竹市镇 村民委员会',214],['东向门',-57,-719,'地名',185],['天露塘',-646,134,'地名',221],['村口田边',-388,-325,'农田 松树 菜园 围墙',103],['原卫生所',-403.2,-344.6,'废弃卫生所 旧卫生所 诊所',64],['白色旧楼',-414,-345,'两层白楼 废弃白楼',65],['水泥塔',-199,-336,'筒仓 圆筒库 水泥厂高塔',132]]
 // Small retaining walls, courtyard aprons and paths follow each estimated facade.
 for(let [x,z,w,d,a,t]of lots){
  if(hypot(x,z)>760||entranceArea(x,z))continue
@@ -541,19 +587,20 @@ function switchMode(m,anchor=true){
  if(m==='air'&&prev!=='air'){range=178;pitch=.63;$('place').textContent=POI[focus][0]}
  if(m==='tour'){dist=focus>=1&&focus<=3?-entryLen:0;pitch=.23;tell(dist<0?'前方左转进村 · 左边村委会，右边矮墙':'沿村道绕行 · 选进村岔路口可从大路出发')}
  if(m==='walk'||m==='drive'){
- if(anchor&&(prev==='air'||prev==='tour')){let r=nearest(x,z,m==='drive'?3:0);x=r.x;z=r.z;yaw=atan2(r.u,-r.v);if(focus===0&&hypot(x,z)<100){x=-14.8;z=-76;yaw=-3.04}if((focus===1||focus===2)&&abs(x+450)<60){x=-465;z=-326;yaw=1.62;if(focus===2&&m==='walk'){x=-439.4;z=-324.1;yaw=.44}}}
- pitch=m==='walk'?.065:.2
+ if(anchor&&(prev==='air'||prev==='tour')){let r=nearest(x,z,m==='drive'?3:0);x=r.x;z=r.z;yaw=atan2(r.u,-r.v);if(focus===0&&hypot(x,z)<100){x=-14.8;z=-76;yaw=-3.04}if(focus===15||focus===23){x=-271;z=-265.7;yaw=.83}if((focus===1||focus===2)&&abs(x+450)<60){x=-465;z=-326;yaw=1.62;if(focus===2&&m==='walk'){x=-439.4;z=-324.1;yaw=.44}}}
+ pitch=m==='walk'?((focus===15||focus===23)?-.12:.065):.2
  tell(mobile?'左侧移动 · 右侧滑动转向':'WASD 或方向键移动 · 拖动转向 · 空格刹车')
  }
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))
  $('stick').hidden=!mobile||m==='air'||m==='tour';$('pad').hidden=!mobile||m!=='drive'
 }
-const links=['linjia','entrance','office','fuel','school','primary','pond','gongbei','duishang','linjia-group','yuejin','shop','hongyuan','tanli','kitchen','cement','chenjiawan','committee','dongxiang','tianlu','garden','clinic','old-house']
+const links=['linjia','entrance','office','fuel','school','primary','pond','gongbei','duishang','linjia-group','yuejin','shop','hongyuan','tanli','kitchen','cement','chenjiawan','committee','dongxiang','tianlu','garden','clinic','old-house','silos']
 function jump(i){
- focus=i;toast=0;history.replaceState(null,'','#'+(links[i]||i));switchMode('air');let p=POI[i];x=p[1];z=p[2];range=p[4];pitch=i===0?.385:.54;yaw=i===15?-.92:i===21||i===22?.44:i===2?1.19:i===20?1.18:i===3?1.16:i===1?1.09:i===0?-.76:-.23
+ focus=i;toast=0;history.replaceState(null,'','#'+(links[i]||i));switchMode('air');let p=POI[i];x=p[1];z=p[2];range=p[4];pitch=i===0?.385:.54;yaw=i===23?.89:i===15?-.92:i===21||i===22?.44:i===2?1.19:i===20?1.18:i===3?1.16:i===1?1.09:i===0?-.76:-.23
  $('place').textContent=p[0];$('results').hidden=true;$('mini').classList.remove('big');$('query').blur()
  if(i===1)tell('从小学方向沿大路南行 · 左转进村')
  if(i===2)tell('正门朝大路 · 从村路上台阶到健身坪')
+ if(i===23)tell('历史环评库顶高 25.8 米 · 塔位估建')
  if(i===15)tell('蓝灰色长屋顶 · 厂区按影像近似重建')
  if(i===21)tell('白楼靠田的一侧 · 旧址示意')
  if(i===20)tell('沿路向东 · 左手农田，右手松树围院')
@@ -600,7 +647,7 @@ function updateUI(){
  let el=tags[i];el.hidden=true;el.style.display='none'
  if((mode==='walk'||mode==='drive')&&(distant(i)||i>=11&&i<=15))continue
  if(!showTags||used.length>=(mobile?4:8))continue
- let [,a,b]=POI[i],p=new V(a,H(a,b)+(i===6?3:i===1?3:i===2?10:i===21?6:i===22?9:17),b),d=cam.position.distanceTo(p);if(d>max(440,range*1.6)||d<18)continue
+ let [,a,b]=POI[i],p=new V(a,H(a,b)+(i===6?3:i===1?3:i===2?10:i===21?6:i===22?9:i===23?30:17),b),d=cam.position.distanceTo(p);if(d>max(440,range*1.6)||d<18)continue
  p.project(cam);let u=(1+p.x)*innerWidth/2,v=(1-p.y)*innerHeight/2,L=POI[i][0].length*6+12
  if((mode==='walk'||mode==='drive')&&d>145||p.z>1||p.z<0||(i===20&&focus!==20)||u<L||u>innerWidth-L||v<100||v>innerHeight-90||used.some(([m,n,k])=>abs(m-u)<k+L&&abs(n-v)<42))continue
  used.push([u,v,L]);el.style.cssText='left:'+u+'px;top:'+v+'px;transform:translate(-50%,-100%)';el.hidden=false;el.classList.toggle('current',focus===i)
