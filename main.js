@@ -3,6 +3,7 @@ const $=s=>document.getElementById(s),{sin,cos,atan2,PI,hypot,abs,min,max,floor}
 let seed=23572
 const R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),pick=a=>a[floor(R()*a.length)],mobile=matchMedia('(pointer:coarse)').matches
 const [dem,{lots,ponds},major,lanes]=await Promise.all(['ground','village','osm','lanes'].map(f=>fetch(f+'.json').then(r=>r.json())))
+const worksArea=(x,z)=>x>-253&&x< -128&&z>-407&&z< -250
 const entranceArea=(x,z)=>x>=-471&&x<=-347&&z>=-379&&z<=-278
 const roads=[...major,...lanes],scene=new T.Scene(),cam=new T.PerspectiveCamera(51,1,.17,6000),render=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'})
 render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;render.shadowMap.autoUpdate=false
@@ -69,6 +70,7 @@ for(let [x,z,w,d] of lots)level(x,z,min(w,16)*.53,min(d,16)*.56,H(x,z),9)
 for(let [x,z,w,d]of [[163,-579,89,39],[-411,-514,47,40],[-451,-269,26,45],[-209,-1100,19,13]])level(x,z,w,d,base(x,z),35)
 const gateY=base(-451,-269)
 level(-410,-326,66,45,gateY,41)
+level(-192,-327,68,76,20,34)
 function land(){
  const colors=['#71943d','#8eaa56','#cbb532','#8ea755','#698e47','#739659','#869f4e','#a1b55a','#8b9e62','#839862','#998450','#7c9654']
  const quilt=canvasTex(3072,3072,c=>{
@@ -277,8 +279,25 @@ function gateBuilding(x,z,a,w,d,y,office){
  for(let j=0;j<27;j++){let u=sin(j*73)*w*.46,k=(1+cos(j*87))*1.1;B(u,.29+k,q+.016,.28+.18*sin(j),.46+k*.14,.03,0xc1bfb5)}
  }
 }
-gateBuilding(-446,-357,.078,20.6,9.5,deck,true)
+gateBuilding(-429.8,-343.1,Math.PI/2,20.6,9.5,deck,true)
 gateBuilding(-414,-345,1.735,18.9,7.7,gateY,false)
+// Former clinic, separate from the white two-storey building. Height and finishes illustrative.
+{
+ const x=-403.2,z=-344.6,a=1.65,{P,B,panel}=frame(x,z,a,gateY)
+ blocks.push([x,z,6.5,3.25,a])
+ B(0,1.82,0,13,3.64,6.5,0xd5d0ba);B(0,.36,0,13.12,.72,6.61,0x838376)
+ B(0,3.69,0,13.54,.27,7.04,0x6a6963)
+ for(let s of [-1,1]){
+ face(slate,[P(-6.88,3.8,3.72*s),P(6.88,3.8,3.72*s),P(6.88,5,0),P(-6.88,5,0)],0x797c82,5,1.5)
+ face(white,[P(6.5*s,3.65,-3.24),P(6.5*s,3.65,3.24),P(6.5*s,4.96,0)],0xa8a797)
+ panel(windowMat,s*3.85,1.02,3.29,2.12,1.48,0x777870)
+ panel(windowMat,s*3.85,1.02,-3.29,2.12,1.48,0x777870)
+ for(let k of [-1,1])face(windowMat,[P(6.53*s,1,k*1.52-.78),P(6.53*s,1,k*1.52+.78),P(6.53*s,2.52,k*1.52+.78),P(6.53*s,2.52,k*1.52-.78)],0x858987)
+ }
+ B(0,5.02,0,13.87,.16,.22,0x535253);B(0,1.31,3.29,1.88,2.62,.12,0x504b42)
+ B(0,2.97,3.72,3.65,.2,1.16,0x98937d)
+ shade(x,z,9,5,a)
+}
 world(-442,gateY+.56,-341.7,35,1.29,24.8,0x8d8a80)
 pad(-442,-341.7,35,24.8,stone,0xebebe8,1.23)
 for(let j=0;j<7;j++){
@@ -301,7 +320,7 @@ for(let x of [-455,-451.5,-448]){
  }
 }
 for(let j=0;j<4;j++){
- let x=-429.5+1.65*(j%2),z=-344+Math.floor(j/2)*3
+ let x=-454.5+2.2*(j%2),z=-352+Math.floor(j/2)*2.12
  for(let k of [-1,1])world(x+k*.58,deck+.78,z,.1,1.56,.1,blue)
  world(x,deck+1.5,z,1.22,.09,.09,gold)
  for(let s of [-1,1]){world(x+s*.34,deck+.67,z,.065,1.04,.065,blue);world(x+s*.29,deck+.22,z,.42,.11,.74,gold)}
@@ -333,14 +352,52 @@ for(let i=0;i<8;i++){
  for(let j=0;j<23;j++)inst(clumpForGarden(),trim,-384+i*2,gateY+.43,-311+j*.92,.61,.36,.45,j,i%3===0?0x779835:0x4c822f)
 }
 function clumpForGarden(){return ball}
-pad(-377,-353,51,47,earth,0xbca16a)
-for(let i=0;i<24;i++){
- let X=-401+i*2.08
+pad(-374,-353,46,47,earth,0xbca16a)
+for(let i=0;i<22;i++){
+ let X=-396+i*2.08
  world(X,gateY+.143,-353,1.84,.16,46,i%3?0x8caa4b:0xadc155)
  world(X,gateY+.23,-353,.21,.21,46,0x58773c)
 }
 
 house([-212,-1092,18,9,-.45,2])
+// Blue-grey roof runs NNE to SSW. Adjacent sheds have separate ridges.
+function workshop(x,z,L,D,a,h,c){
+ const {P,B}=frame(x,z,a)
+ const q=D/2,b=L/2,r=Math.atan2(D*.125,q+.48)
+ blocks.push([x,z,b,q,a]);shade(x,z,b*1.33,q*1.7,a)
+ B(0,h*.5-.08,0,L,h+.12,D,0xc1c6c5)
+ B(0,.67,0,L+.11,1.45,D+.11,0x87847c)
+ for(let s of [-1,1]){
+ let f=s*(q+.045)
+ B(0,h-.25,f,L+.25,.48,.14,0x6e8088)
+ for(let j=0;j<Math.floor(L/5);j++){
+ let u=-b+2.6+j*5
+ B(u,h*.72,f,3.95,1.34,.06,0x455866)
+ for(let k of [-1,0,1])B(u+k,h*.72,f,.05,1.34,.1,0xa6a399)
+ B(u-2.35,h*.49,f,.23,h,.26,0xd6d6ce)
+ }
+ for(let j=0;j<L;j+=1.4)B(j-b,h*.45,f,.057,h*.9,.09,0x898f90)
+ let slope=Math.hypot(q+.48,D*.125)
+ inst(cube,metal,...P(0,h+D*.0625,s*(q+.48)*.5),L+.94,.18,slope,a,c,r*s)
+ for(let j=0;j<L;j+=1.13)inst(cube,metal,...P(j-b,h+D*.0625+.117,s*(q+.48)*.5),.07,.066,slope,a,0x6c8290,r*s)
+ B(b*s,2.42,0,.12,min(h*.83,4.75),D*.58,0x41596a)
+ for(let k=0;k<16;k++)B((b+.08)*s,.56+k*.25,0,.06,.04,D*.58,0x687984)
+ face(white,[P(b*s,h,-q),P(b*s,h,q),P(b*s,h+D*.125,0)],0xc1c7cb)
+ }
+ B(0,h+D*.125,0,L+1.05,.22,.38,0x8a9aa3)
+}
+pad(-184,-327,92,131,stone,0xbbb9ac)
+workshop(-179,-343,74,22,1.758,10.8,0x556f91)
+workshop(-190,-289,33,13,1.755,7,0x798691)
+workshop(-211,-377,34,20,1.78,7.4,0x4a6483)
+workshop(-223,-326,24,12,1.72,6,0x818d85)
+workshop(-164,-299,36,8,1.76,6.3,0x97a4a9)
+workshop(-147,-317,26,11,1.91,7.1,0x5f7482)
+workshop(-231,-273.8,42,18,.34,7.5,0x74838b)
+wall(-239,-293,-234,-368,1.78);wall(-231,-399,-165,-390,1.65)
+wall(-161,-389,-155,-387,1.64)
+for(let x of [-155,-146]){let z=-383;world(x,H(x,z)+1.35,z,.86,2.7,.86,0xb4b3ad)}
+
 const treeMat=new T.MeshLambertMaterial({side:T.DoubleSide,alphaTest:.43,map:canvasTex(128,128,c=>{
  for(let i=0;i<470;i++){let a=R()*PI*2,r=55*Math.sqrt(R()),v=floor(145+R()*110);c.fillStyle='rgb('+[v,v,v]+')';c.beginPath();c.ellipse(64+r*sin(a),64+r*cos(a),3+R()*6,1.5+R()*3,a,0,2*PI);c.fill()}
 })}),clump=new T.DodecahedronGeometry(1,0),twig=new T.PlaneGeometry(1,1)
@@ -364,7 +421,7 @@ function tree(x,z,h,near,flower=false){
 }
 for(let i=0;i<4350;i++){
  let x=R()*840-540,z=R()*970-663,n=nearest(x,z)
- if(entranceArea(x,z)||n.d<n.w/2+2||waterAt(x,z)>=0||blocked(x,z,2)||abs(x+453)<39&&abs(z+272)<68||abs(x-164)<90&&abs(z+579)<38||abs(x+411)<49&&abs(z+514)<40)continue
+ if(worksArea(x,z)||entranceArea(x,z)||n.d<n.w/2+2||waterAt(x,z)>=0||blocked(x,z,2)||abs(x+453)<39&&abs(z+272)<68||abs(x-164)<90&&abs(z+579)<38||abs(x+411)<49&&abs(z+514)<40)continue
  if((x>280||z>143||z< -136&&x>0||x< -220)&&R()>.29)continue
  tree(x,z,4.2+R()*7,true,R()<.09)
 }
@@ -388,10 +445,10 @@ for(let [w,p]of roads.slice(2,5)){
  }}
 bake();flush()
 const POI=[
- ['堆上林家',0,0,'秀峰村 秀丰村 村庄',229],['进村岔路口',-473,-326,'左转 矮墙',91],['村口村委会',-442,-349,'退役军人服务站 村委 台阶 健身坪',72],
+ ['堆上林家',0,0,'秀峰村 秀丰村 村庄',229],['进村岔路口',-473,-326,'左转 矮墙',91],['村口村委会',-439,-343,'退役军人服务站 村委 台阶 健身坪',66],
  ['秀丰加油站',-454,-264,'中国石油 中石油 秀峰加油站',115],['秀峰中学',151,-574,'燕子山 学校',195],['秀峰小学',-410,-513,'学校',162],['村西水塘',-279,107,'水库 鱼塘',378],
  ['巩背村',236,11,'村组',151],['巩背村堆上组',-165,-231,'村组',166],['巩背村林家组',-40,-228,'村组',174],['跃进组',50,73,'巩背村',139],
- ['秀丰超市',-498,-449,'商店',110],['红圆商店',-453,-429,'商铺',110],['谭丽商店',-494,-375,'商铺',110],['乡厨土菜',-500,-234,'餐饮',110],['秀峰水泥厂',-160,-370,'地名',185],['陈家湾',-157,-579,'地名',198],['秀丰村村委会（地图标注）',-206,-1106,'竹市镇 村民委员会',214],['东向门',-57,-719,'地名',185],['天露塘',-646,134,'地名',221],['村口田边',-388,-325,'农田 松树 菜园 围墙',103]]
+ ['秀丰超市',-498,-449,'商店',110],['红圆商店',-453,-429,'商铺',110],['谭丽商店',-494,-375,'商铺',110],['乡厨土菜',-500,-234,'餐饮',110],['秀峰水泥厂',-180,-338,'厂房 工厂 秀丰水泥厂',214],['陈家湾',-157,-579,'地名',198],['秀丰村村委会（地图标注）',-206,-1106,'竹市镇 村民委员会',214],['东向门',-57,-719,'地名',185],['天露塘',-646,134,'地名',221],['村口田边',-388,-325,'农田 松树 菜园 围墙',103],['原卫生所',-403.2,-344.6,'废弃卫生所 旧卫生所 诊所',64],['白色旧楼',-414,-345,'两层白楼 废弃白楼',65]]
 // Small retaining walls, courtyard aprons and paths follow each estimated facade.
 for(let [x,z,w,d,a,t]of lots){
  if(hypot(x,z)>760||entranceArea(x,z))continue
@@ -414,7 +471,7 @@ for(let [x,z,w,d,a,t]of lots){
 for(let [X,Z,r,n] of [[-125,-93,37,79],[-107,-203,54,63],[-54,44,23,21],[202,41,30,30],[92,-591,31,24],[-343,-139,52,21],[8,-351,65,90],[-250,-290,90,60],[137,92,28,14],[350,-186,110,128]]){
  for(let i=0;i<n;i++){
  let x=X+(R()-.5)*r*2,z=Z+(R()-.5)*r*2
- if(!entranceArea(x,z)&&nearest(x,z).d>4.5&&!blocked(x,z,1)&&waterAt(x,z)<0&&!(abs(x-164)<85&&abs(z+579)<35))tree(x,z,4+R()*8,true,R()<.045)
+ if(!worksArea(x,z)&&!entranceArea(x,z)&&nearest(x,z).d>4.5&&!blocked(x,z,1)&&waterAt(x,z)<0&&!(abs(x-164)<85&&abs(z+579)<35))tree(x,z,4+R()*8,true,R()<.045)
  }}
 function shrub(x,z,s){
  let col=pick([0x7d9b37,0x849b45,0x819742,0x486f39])
@@ -449,7 +506,7 @@ for(let i=0;i<shore.length;i++){
  }}
 for(let i=0;i<1100;i++){
  let x=(R()-.5)*570-39,z=(R()-.5)*435-62
- if(entranceArea(x,z)||nearest(x,z).d<5||waterAt(x,z)>=0||blocked(x,z,3))continue
+ if(worksArea(x,z)||entranceArea(x,z)||nearest(x,z).d<5||waterAt(x,z)>=0||blocked(x,z,3))continue
  let s=.26+R()*1.2
  if(verge(x,z))shrub(x,z,s)
 }
@@ -484,19 +541,21 @@ function switchMode(m,anchor=true){
  if(m==='air'&&prev!=='air'){range=178;pitch=.63;$('place').textContent=POI[focus][0]}
  if(m==='tour'){dist=focus>=1&&focus<=3?-entryLen:0;pitch=.23;tell(dist<0?'前方左转进村 · 左边村委会，右边矮墙':'沿村道绕行 · 选进村岔路口可从大路出发')}
  if(m==='walk'||m==='drive'){
- if(anchor&&(prev==='air'||prev==='tour')){let r=nearest(x,z,m==='drive'?3:0);x=r.x;z=r.z;yaw=atan2(r.u,-r.v);if(focus===0&&hypot(x,z)<100){x=-14.8;z=-76;yaw=-3.04}if((focus===1||focus===2)&&abs(x+450)<60){x=-465;z=-326;yaw=1.62;if(focus===2&&m==='walk'){x=-437;z=-324.1;yaw=-.24}}}
+ if(anchor&&(prev==='air'||prev==='tour')){let r=nearest(x,z,m==='drive'?3:0);x=r.x;z=r.z;yaw=atan2(r.u,-r.v);if(focus===0&&hypot(x,z)<100){x=-14.8;z=-76;yaw=-3.04}if((focus===1||focus===2)&&abs(x+450)<60){x=-465;z=-326;yaw=1.62;if(focus===2&&m==='walk'){x=-439.4;z=-324.1;yaw=.44}}}
  pitch=m==='walk'?.065:.2
  tell(mobile?'左侧移动 · 右侧滑动转向':'WASD 或方向键移动 · 拖动转向 · 空格刹车')
  }
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))
  $('stick').hidden=!mobile||m==='air'||m==='tour';$('pad').hidden=!mobile||m!=='drive'
 }
-const links=['linjia','entrance','office','fuel','school','primary','pond','gongbei','duishang','linjia-group','yuejin','shop','hongyuan','tanli','kitchen','cement','chenjiawan','committee','dongxiang','tianlu','garden']
+const links=['linjia','entrance','office','fuel','school','primary','pond','gongbei','duishang','linjia-group','yuejin','shop','hongyuan','tanli','kitchen','cement','chenjiawan','committee','dongxiang','tianlu','garden','clinic','old-house']
 function jump(i){
- focus=i;toast=0;history.replaceState(null,'','#'+(links[i]||i));switchMode('air');let p=POI[i];x=p[1];z=p[2];range=p[4];pitch=i===0?.385:.54;yaw=i===20?1.18:i===3?1.16:i===1?1.09:i===0?-.76:-.23
+ focus=i;toast=0;history.replaceState(null,'','#'+(links[i]||i));switchMode('air');let p=POI[i];x=p[1];z=p[2];range=p[4];pitch=i===0?.385:.54;yaw=i===15?-.92:i===21||i===22?.44:i===2?1.19:i===20?1.18:i===3?1.16:i===1?1.09:i===0?-.76:-.23
  $('place').textContent=p[0];$('results').hidden=true;$('mini').classList.remove('big');$('query').blur()
  if(i===1)tell('从小学方向沿大路南行 · 左转进村')
- if(i===2)tell('切到步行 · 从台阶走上健身坪')
+ if(i===2)tell('正门朝大路 · 从村路上台阶到健身坪')
+ if(i===15)tell('蓝灰色长屋顶 · 厂区按影像近似重建')
+ if(i===21)tell('白楼靠田的一侧 · 旧址示意')
  if(i===20)tell('沿路向东 · 左手农田，右手松树围院')
 }
 function list(q=''){
@@ -541,7 +600,7 @@ function updateUI(){
  let el=tags[i];el.hidden=true;el.style.display='none'
  if((mode==='walk'||mode==='drive')&&(distant(i)||i>=11&&i<=15))continue
  if(!showTags||used.length>=(mobile?4:8))continue
- let [,a,b]=POI[i],p=new V(a,H(a,b)+(i===6?3:i===1?3:i===2?10:17),b),d=cam.position.distanceTo(p);if(d>max(440,range*1.6)||d<18)continue
+ let [,a,b]=POI[i],p=new V(a,H(a,b)+(i===6?3:i===1?3:i===2?10:i===21?6:i===22?9:17),b),d=cam.position.distanceTo(p);if(d>max(440,range*1.6)||d<18)continue
  p.project(cam);let u=(1+p.x)*innerWidth/2,v=(1-p.y)*innerHeight/2,L=POI[i][0].length*6+12
  if((mode==='walk'||mode==='drive')&&d>145||p.z>1||p.z<0||(i===20&&focus!==20)||u<L||u>innerWidth-L||v<100||v>innerHeight-90||used.some(([m,n,k])=>abs(m-u)<k+L&&abs(n-v)<42))continue
  used.push([u,v,L]);el.style.cssText='left:'+u+'px;top:'+v+'px;transform:translate(-50%,-100%)';el.hidden=false;el.classList.toggle('current',focus===i)
@@ -604,7 +663,7 @@ function tick(now){
  if(rain.visible){rain.position.copy(cam.position);for(let i=0;i<drops.length;i+=6){drops[i+1]-=dt*17;if(drops[i+1]<-19)drops[i+1]+=45;drops[i+3]=drops[i]+.08;drops[i+4]=drops[i+1]-.67;drops[i+5]=drops[i+2]}rainGeo.attributes.position.needsUpdate=true}
  render.render(scene,cam)
  if(!shown){$('load').remove();shown=true;if(!location.hash)tell(mobile?'滑动转向 · 双指缩放 · 点击地名定位':'拖动环顾 · 滚轮缩放 · 点击地名定位')}
- if(time-lastUI>.075){updateUI();lastUI=time}
+ if(lastUI===0||time-lastUI>.075){updateUI();lastUI=time}
  requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
