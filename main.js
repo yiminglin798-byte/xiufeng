@@ -979,7 +979,12 @@ function updateUI(){
  for(let i of [focus,...POI.map((_,i)=>i).filter(i=>i!==focus)]){
  let el=tags[i];el.hidden=true;el.style.display='none'
  if((mode==='walk'||mode==='drive')&&(distant(i)||i>=11&&i<=15))continue
- if(i===8&&detailedBend()||mode==='tour'&&focus===8&&i!==4&&!(i===15&&dist>37&&dist<157))continue
+ if(i===8&&detailedBend())continue
+ if(mode==='tour'&&focus===8){
+  const atCampus=i===4&&schoolLength-dist<96
+  const besideMill=i===15&&dist>56&&dist<144
+  if(!atCampus&&!besideMill)continue
+ }
  if(!showTags||used.length>=(mobile?4:8))continue
  let [,a,b]=POI[i],p=new V(a,H(a,b)+(i===6?3:i===1?3:i===2?10:i===21?6:i===22?9:i===23?30:17),b),d=cam.position.distanceTo(p);if(d>max(440,range*1.6)||d<18)continue
  p.project(cam);let u=(1+p.x)*innerWidth/2,v=(1-p.y)*innerHeight/2,L=POI[i][0].length*6+12
